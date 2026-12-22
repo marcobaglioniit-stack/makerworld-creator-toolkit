@@ -32,12 +32,44 @@ The extension is available in English and Italian and follows your MakerWorld la
 
 ## Install
 
-- **Chrome / Brave / Opera:** _Chrome Web Store link (coming soon)_
-- **Edge:** _Edge Add-ons link (coming soon)_
+**Microsoft Edge Add-ons:** _coming soon (under review)_
+
+**Manual install (Chrome, Edge, Brave, Opera) — works right now:**
+1. Go to [**Releases**](https://github.com/marcobaglioniit-stack/makerworld-creator-toolkit/releases/latest) and download `makerworld-creator-toolkit-x.y.z.zip`
+2. **Extract** the zip into a folder you will keep (for example `Documents\MakerWorld Creator Toolkit`). Don't delete this folder later, or the extension stops working
+3. Open `chrome://extensions` (Chrome, Brave, Opera) or `edge://extensions` (Edge)
+4. Turn on **Developer mode** (top right in Chrome, left menu in Edge)
+5. Click **Load unpacked** and select the extracted folder (the one that contains `manifest.json`)
+6. Open [makerworld.com](https://makerworld.com) and reload the page
+
+To update: download the new zip, extract it over the same folder, then press ↻ on the extension in the extensions page.
 
 ## Privacy
 
 No external servers, no analytics, no tracking. The extension only talks to makerworld.com, using the login you already have. Read the full [Privacy Policy](PRIVACY.md).
+
+## Source code
+
+All the code is here, plain readable JavaScript, no minification and no remote code:
+
+| Path | What it is |
+|---|---|
+| `manifest.json` | Extension manifest (permissions: `storage` + makerworld.com only) |
+| `content/mwct.js` | Everything injected into MakerWorld pages |
+| `shared/api.js` | Small helpers for MakerWorld's own API |
+| `popup/` | The small menu that opens from the toolbar icon |
+| `icons/` | Icons |
+| `build.js` | Script that builds the zip published in Releases |
+
+The zip in [Releases](https://github.com/marcobaglioniit-stack/makerworld-creator-toolkit/releases/latest) contains exactly these files. You can also install the extension straight from the source: download this repository (**Code → Download ZIP**), extract it and use **Load unpacked** on the extracted folder.
+
+To build the zip yourself: `npm install` then `node build.js` (the zip is created in `dist/`).
+
+Bug reports and ideas are welcome in [Issues](https://github.com/marcobaglioniit-stack/makerworld-creator-toolkit/issues).
+
+## License
+
+[GPL-3.0](LICENSE): you are free to use, study and modify this code. If you distribute a modified version, it must stay open source under the same license and keep the credit to the original author.
 
 ## Made by Molder2k
 
@@ -61,7 +93,19 @@ Estensione gratuita per i **creator di MakerWorld**: aggiunge direttamente nelle
 - **Pagina di un modello:** un clic per copiare tutti i tag.
 - **Pagina di upload:** inserisci tanti tag insieme, incolla i tag appena copiati, rimuovili tutti, suggerimenti mentre scrivi e ricerche popolari.
 
+**Installazione manuale (Chrome, Edge, Brave, Opera), funziona già ora:**
+1. Vai su [**Releases**](https://github.com/marcobaglioniit-stack/makerworld-creator-toolkit/releases/latest) e scarica lo zip
+2. **Estrai** lo zip in una cartella che non cancellerai (es. `Documenti\MakerWorld Creator Toolkit`)
+3. Apri `chrome://extensions` (Chrome, Brave, Opera) oppure `edge://extensions` (Edge)
+4. Attiva la **Modalità sviluppatore**
+5. Clicca **Carica estensione non pacchettizzata** e scegli la cartella estratta (quella con `manifest.json`)
+6. Apri makerworld.com e ricarica la pagina
+
+Per aggiornare: scarica il nuovo zip, estrailo nella stessa cartella e premi ↻ sull'estensione.
+
 Nessun server esterno, nessun tracciamento: l'estensione parla solo con makerworld.com. [Informativa privacy](PRIVACY.md) (in inglese).
+
+**Codice sorgente:** tutto il codice è in questo repository, leggibile e senza codice remoto. Lo zip delle Releases contiene esattamente questi file. Licenza [GPL-3.0](LICENSE): puoi usarlo e modificarlo liberamente, ma chi ne distribuisce una versione modificata deve lasciarla open source e citare l'autore.
 
 Fatto da un creator MakerWorld: guarda i miei modelli su **[makerworld.com/en/@Molder2k](https://makerworld.com/en/@Molder2k)** 🎨
 

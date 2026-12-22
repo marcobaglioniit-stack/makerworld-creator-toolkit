@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "MakerWorld Creator Toolkit",
+  "version": "2.1.1",
+  "description": "Daily points chart, model views, today's earnings and tag tools for MakerWorld creators. No tracking, 100% local.",
+  "author": "Molder2k",
+  "homepage_url": "https://github.com/marcobaglioniit-stack/makerworld-creator-toolkit",
+  "minimum_chrome_version": "114",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://www.makerworld.com/*",
+    "https://makerworld.com/*"
+  ],
+  "action": {
+    "default_title": "MakerWorld Creator Toolkit",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.makerworld.com/*",
+        "https://makerworld.com/*"
+      ],
+      "js": [
+        "shared/api.js",
+        "content/mwct.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
