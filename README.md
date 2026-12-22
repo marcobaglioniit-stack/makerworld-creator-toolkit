@@ -18,7 +18,8 @@ A free browser extension for **MakerWorld creators**. It adds the numbers you ac
 
 **Model cards**
 - Views (people who opened the model) under every card
-- Estimated earnings for each model
+- On your own profile: the **real points** each model has earned (from your points history), in pts, € and $
+- On other profiles: an estimate based on downloads and prints
 
 **Model page**
 - One click to copy all the tags of a model
@@ -56,7 +57,7 @@ Estensione gratuita per i **creator di MakerWorld**: aggiunge direttamente nelle
 
 - **Pagina punti:** grafico giornaliero da scorrere, dettaglio di ogni giorno con i modelli che hanno fatto punti, gift card, riepilogo mensile, obiettivo del mese e previsioni.
 - **Profilo:** download e stampe esatti, punti di oggi e di ieri, guadagno stimato in € e $.
-- **Card dei modelli:** views e guadagno stimato sotto ogni card.
+- **Card dei modelli:** views sotto ogni card; sul tuo profilo i **punti reali** guadagnati da ogni modello (pts, € e $), sugli altri una stima da download e stampe.
 - **Pagina di un modello:** un clic per copiare tutti i tag.
 - **Pagina di upload:** inserisci tanti tag insieme, incolla i tag appena copiati, rimuovili tutti, suggerimenti mentre scrivi e ricerche popolari.
 
