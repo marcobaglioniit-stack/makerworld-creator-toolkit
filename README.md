@@ -14,7 +14,7 @@ A free browser extension for **MakerWorld creators**. It adds the numbers you ac
 **Your profile**
 - Exact downloads and prints (not rounded like "54.9k")
 - Points earned today and yesterday
-- Estimated total earnings in € and $
+- Total points earned all-time and current balance, in € and $ at the real gift card rate
 
 **Model cards**
 - Views (people who opened the model) under every card
@@ -69,7 +69,9 @@ Bug reports and ideas are welcome in [Issues](https://github.com/marcobaglioniit
 
 ## License
 
-[GPL-3.0](LICENSE): you are free to use, study and modify this code. If you distribute a modified version, it must stay open source under the same license and keep the credit to the original author.
+Copyright (C) 2026 **Marco Baglioni (Molder2k)**.
+
+Released under the [GPL-3.0](LICENSE): you are free to use, study and modify this code. If you distribute a modified version, it must stay open source under the same license and keep the credit to the original author.
 
 ## Made by Molder2k
 
@@ -88,7 +90,7 @@ Questions or bugs: molder3k@gmail.com
 Estensione gratuita per i **creator di MakerWorld**: aggiunge direttamente nelle pagine del sito i numeri che servono davvero.
 
 - **Pagina punti:** grafico giornaliero da scorrere, dettaglio di ogni giorno con i modelli che hanno fatto punti, gift card, riepilogo mensile, obiettivo del mese e previsioni.
-- **Profilo:** download e stampe esatti, punti di oggi e di ieri, guadagno stimato in € e $.
+- **Profilo:** download e stampe esatti, punti di oggi e di ieri, punti guadagnati da sempre e saldo attuale in € e $ al cambio reale delle gift card.
 - **Card dei modelli:** views sotto ogni card; sul tuo profilo i **punti reali** guadagnati da ogni modello (pts, € e $), sugli altri una stima da download e stampe.
 - **Pagina di un modello:** un clic per copiare tutti i tag.
 - **Pagina di upload:** inserisci tanti tag insieme, incolla i tag appena copiati, rimuovili tutti, suggerimenti mentre scrivi e ricerche popolari.
@@ -105,7 +107,7 @@ Per aggiornare: scarica il nuovo zip, estrailo nella stessa cartella e premi ↻
 
 Nessun server esterno, nessun tracciamento: l'estensione parla solo con makerworld.com. [Informativa privacy](PRIVACY.md) (in inglese).
 
-**Codice sorgente:** tutto il codice è in questo repository, leggibile e senza codice remoto. Lo zip delle Releases contiene esattamente questi file. Licenza [GPL-3.0](LICENSE): puoi usarlo e modificarlo liberamente, ma chi ne distribuisce una versione modificata deve lasciarla open source e citare l'autore.
+**Codice sorgente:** tutto il codice è in questo repository, leggibile e senza codice remoto. Lo zip delle Releases contiene esattamente questi file. Copyright (C) 2026 Marco Baglioni (Molder2k). Licenza [GPL-3.0](LICENSE): puoi usarlo e modificarlo liberamente, ma chi ne distribuisce una versione modificata deve lasciarla open source e citare l'autore.
 
 Fatto da un creator MakerWorld: guarda i miei modelli su **[makerworld.com/en/@Molder2k](https://makerworld.com/en/@Molder2k)** 🎨
 

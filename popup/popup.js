@@ -1,3 +1,9 @@
+/*!
+ * MakerWorld Creator Toolkit
+ * Copyright (C) 2026 Marco Baglioni (Molder2k) — https://makerworld.com/en/@Molder2k
+ * Licensed under the GNU General Public License v3.0 (GPL-3.0). See LICENSE.
+ * https://github.com/marcobaglioniit-stack/makerworld-creator-toolkit
+ */
 // MakerWorld Creator Toolkit — popup: versione + link, in italiano o inglese
 // secondo la lingua del browser.
 try {

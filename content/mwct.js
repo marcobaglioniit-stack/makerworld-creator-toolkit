@@ -1,3 +1,9 @@
+/*!
+ * MakerWorld Creator Toolkit
+ * Copyright (C) 2026 Marco Baglioni (Molder2k) — https://makerworld.com/en/@Molder2k
+ * Licensed under the GNU General Public License v3.0 (GPL-3.0). See LICENSE.
+ * https://github.com/marcobaglioniit-stack/makerworld-creator-toolkit
+ */
 /* ================================================================
    MakerWorld Creator Toolkit 2.1 — content script
    ----------------------------------------------------------------
@@ -39,8 +45,27 @@
   /* ================================================================
      CONSTANTS
   ================================================================ */
-  const POINT_TO_USD = 0.0816;   // 490 pts = $40 (gift card rate)
-  const POINT_TO_EUR = 0.0763;   // 524 pts = €40 (gift card rate)
+  /* Valore di un punto al cambio gift card. Valori di riserva, poi
+     aggiornati con i prezzi REALI letti dall'API gift card di MakerWorld
+     (pagina punti) e salvati in chrome.storage per tutte le pagine. */
+  let POINT_TO_EUR = 40 / 524;   // UE: 524 pts = 40 € (verificato dall'API)
+  let POINT_TO_USD = 40 / 490;   // USA: riserva, sostituita dal dato reale appena disponibile
+  try {
+    chrome.storage.local.get('mwct_rates').then(({ mwct_rates }) => {
+      if (mwct_rates && mwct_rates.EUR > 0) POINT_TO_EUR = mwct_rates.EUR;
+      if (mwct_rates && mwct_rates.USD > 0) POINT_TO_USD = mwct_rates.USD;
+    }).catch(() => {});
+  } catch (_) {}
+  function saveRate(currency, perPoint) {
+    try {
+      if (!(perPoint > 0) || !/^(EUR|USD)$/.test(currency || '')) return;
+      if (currency === 'EUR') POINT_TO_EUR = perPoint; else POINT_TO_USD = perPoint;
+      chrome.storage.local.get('mwct_rates').then(({ mwct_rates }) => {
+        const r = Object.assign({}, mwct_rates || {}, { [currency]: perPoint, t: Date.now() });
+        return chrome.storage.local.set({ mwct_rates: r });
+      }).catch(() => {});
+    } catch (_) {}
+  }
   const DONATE_URL   = 'https://www.paypal.com/donate/?hosted_button_id=FJ546FRHMYSSW';
   const TAG_FIELD_SEL = '[data-upload-field$=".tags"]';
   const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -113,7 +138,7 @@
       giftSub: 'Total = {tot} · Card = {price} pts · Points = {pts}',
       // profile
       today: 'Today', loadingPts: 'loading points…', ptsNA: 'points not available',
-      yesterday: 'yesterday', estEarn: 'Estimated earnings', supportShort: 'Support the toolkit',
+      yesterday: 'yesterday', earnedTotal: 'Earned all-time', balance: 'Current balance', valueTip: 'Value at gift card rate: 524 pts = €40 · 490 pts = $40', supportShort: 'Support the toolkit',
       supportTip: 'Is MakerWorld Creator Toolkit useful to you? Buy me a coffee ❤',
       // cards
       viewsTip: 'Views (people who opened the model)', wdlTip: 'Estimate from downloads + 2×prints (WDL). Does not include boosts or other rewards.',
@@ -171,7 +196,7 @@
       giftCount: '🎁 {n} Gift Card', giftNext: ' · {r} pts alla prossima',
       giftSub: 'Totale = {tot} · Carta = {price} pts · Punti = {pts}',
       today: 'Oggi', loadingPts: 'caricamento punti…', ptsNA: 'punti non disponibili',
-      yesterday: 'ieri', estEarn: 'Guadagno stimato', supportShort: 'Supporta il toolkit',
+      yesterday: 'ieri', earnedTotal: 'Guadagnati da sempre', balance: 'Saldo attuale', valueTip: 'Valore al cambio gift card: 524 pts = 40 € · 490 pts = 40 $', supportShort: 'Supporta il toolkit',
       supportTip: 'Ti è utile MakerWorld Creator Toolkit? Offrimi un caffè ❤',
       viewsTip: 'Visualizzazioni (persone che hanno aperto il modello)', wdlTip: 'Stima da download + 2×stampe (WDL). Non include boost e altri premi.',
       realPtsTip: 'Punti reali guadagnati da questo modello (dal tuo storico punti): regular {reg} · exclusive {exc}',
@@ -457,7 +482,11 @@
     display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap;
     padding-top:8px; border-top:1px dashed var(--border);
   }
-  #mw-profile-counts .mwct-pc-money { font-weight:700; color:var(--val-color); font-size:13px; }
+  #mw-profile-counts .mwct-pc-money { font-weight:700; color:var(--val-color); font-size:12.5px; }
+  #mw-profile-counts .mwct-pc-est { flex-direction:column; align-items:stretch; gap:6px; }
+  #mw-profile-counts .mwct-pc-erow { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+  #mw-profile-counts .mwct-pc-right { display:flex; flex-direction:column; align-items:flex-end; line-height:1.25; }
+  #mw-profile-counts .mwct-pc-ptsv { font-size:11px; color:var(--muted); }
   #mw-profile-counts { position:relative; }
   #mw-profile-counts .mwct-heart {
     position:absolute; top:-9px; right:10px; display:inline-flex; align-items:center; gap:0;
@@ -1231,9 +1260,11 @@
         value = Number(src.value) || null;
         currency = (src.shop && src.shop.currency) || null;
       } catch (_) {}
-      if (!value) value = price * POINT_TO_USD / 10; // conservative fallback
+      const realValue = !!value;
+      if (!value) value = price * (currency === 'USD' ? POINT_TO_USD : POINT_TO_EUR); // riserva: tasso noto
       const symbols = { USD: '$', EUR: '€', GBP: '£', CNY: '¥', JPY: '¥', KRW: '₩', AUD: 'A$', CAD: 'C$', BRL: 'R$' };
       const sym = symbols[currency] || (currency || '€');
+      if (realValue && price) saveRate(currency, value / price);
 
       const totalPoints = await fetchTotalPoints();
       box.textContent = '';
@@ -1342,16 +1373,33 @@
             `<span class="mwct-pc-pts">…</span></div><div class="mwct-pc-sub">${t('loadingPts')}</div>`;
           node.appendChild(today);
 
-          // Guadagno stimato totale
-          try {
-            if (downloads !== null || prints !== null) {
-              const est = MWCT_API.estimatePoints(downloads || 0, prints || 0, {});
-              const row = h('div', 'mwct-pc-est');
-              row.append(h('span', 'mwct-pc-cap', t('estEarn')),
-                h('span', 'mwct-pc-money', `${fmtEur(est.pts * POINT_TO_EUR)} · ${fmtUsd(est.pts * POINT_TO_USD)}`));
-              node.appendChild(row);
-            }
-          } catch (_) {}
+          // Valori REALI al cambio gift card (524 pts = 40 €, 490 pts = 40 $):
+          // punti guadagnati da sempre (dallo storico) e saldo attuale.
+          const money = pts => `${fmtEur(pts * POINT_TO_EUR)} · ${fmtUsd(pts * POINT_TO_USD)}`;
+          const earnBox = h('div', 'mwct-pc-est');
+          earnBox.title = t('valueTip');
+          const mkRow = label => {
+            const r = h('div', 'mwct-pc-erow');
+            const right = h('span', 'mwct-pc-right');
+            const ptsEl = h('span', 'mwct-pc-ptsv', '');
+            const v = h('span', 'mwct-pc-money', '…');
+            right.append(v, ptsEl);
+            r.append(h('span', 'mwct-pc-cap', label), right);
+            earnBox.appendChild(r);
+            return pts => {
+              if (pts === null || pts === undefined || !isFinite(pts)) { ptsEl.textContent = ''; v.textContent = '–'; return; }
+              ptsEl.textContent = fmtN(pts) + ' pts';
+              v.textContent = money(pts);
+            };
+          };
+          const setEarned = mkRow(t('earnedTotal'));
+          const setBalance = mkRow(t('balance'));
+          node.appendChild(earnBox);
+          getPointsAgg().then(agg => {
+            const sum = a => a.reduce((x, y) => x + (y > 0 ? y : 0), 0);
+            setEarned(Math.round((sum(agg.dailyRegular) + sum(agg.dailyExclusiveEarned)) * 100) / 100);
+          }).catch(() => setEarned(null));
+          fetchTotalPoints().then(setBalance).catch(() => setBalance(null));
 
           // Piccolo cuore per le donazioni
           try {
@@ -1371,7 +1419,7 @@
             const tot = td.reg + td.exc, ytot = yd.reg + yd.exc;
             today.querySelector('.mwct-pc-pts').textContent = `+${fmtN(tot)} pts`;
             const parts = [`regular ${fmtN(td.reg)}`, `exclusive ${fmtN(td.exc)}`];
-            if (td.exc > 0) parts.push(fmtEur(td.exc * POINT_TO_EUR));
+            if (tot > 0) parts.push(money(tot));
             today.querySelector('.mwct-pc-sub').textContent = parts.join(' · ') + `  —  ${t('yesterday')} +${fmtN(ytot)}`;
           }).catch(() => {
             today.querySelector('.mwct-pc-pts').textContent = '–';

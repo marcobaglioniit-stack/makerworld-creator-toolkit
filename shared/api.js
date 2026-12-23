@@ -1,3 +1,9 @@
+/*!
+ * MakerWorld Creator Toolkit
+ * Copyright (C) 2026 Marco Baglioni (Molder2k) — https://makerworld.com/en/@Molder2k
+ * Licensed under the GNU General Public License v3.0 (GPL-3.0). See LICENSE.
+ * https://github.com/marcobaglioniit-stack/makerworld-creator-toolkit
+ */
 // MakerWorld Creator Toolkit — helper per le API di MakerWorld.
 // Tutte le richieste vanno solo a makerworld.com con la sessione già attiva
 // dell'utente: nessuna chiave, nessun server esterno.
