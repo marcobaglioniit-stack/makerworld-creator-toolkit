@@ -1,5 +1,7 @@
 # MakerWorld Creator Toolkit
 
+[![Get it on Microsoft Edge](https://img.shields.io/badge/Microsoft%20Edge-Get%20the%20extension-0078D7?logo=microsoftedge&logoColor=white)](https://microsoftedge.microsoft.com/addons/detail/makerworld-creator-toolki/ijobppchcphfnfpaojknjdbifnelpbib)
+
 A free browser extension for **MakerWorld creators**. It adds the numbers you actually want right inside the MakerWorld pages.
 
 🇮🇹 _Italiano più sotto._
@@ -32,9 +34,9 @@ The extension is available in English and Italian and follows your MakerWorld la
 
 ## Install
 
-**Microsoft Edge Add-ons:** _coming soon (under review)_
+**Microsoft Edge — recommended:** [**Install from Edge Add-ons**](https://microsoftedge.microsoft.com/addons/detail/makerworld-creator-toolki/ijobppchcphfnfpaojknjdbifnelpbib) (one click, automatic updates)
 
-**Manual install (Chrome, Edge, Brave, Opera) — works right now:**
+**Manual install (Chrome, Brave, Opera):**
 1. Go to [**Releases**](https://github.com/marcobaglioniit-stack/makerworld-creator-toolkit/releases/latest) and download `makerworld-creator-toolkit-x.y.z.zip`
 2. **Extract** the zip into a folder you will keep (for example `Documents\MakerWorld Creator Toolkit`). Don't delete this folder later, or the extension stops working
 3. Open `chrome://extensions` (Chrome, Brave, Opera) or `edge://extensions` (Edge)
@@ -95,7 +97,9 @@ Estensione gratuita per i **creator di MakerWorld**: aggiunge direttamente nelle
 - **Pagina di un modello:** un clic per copiare tutti i tag.
 - **Pagina di upload:** inserisci tanti tag insieme, incolla i tag appena copiati, rimuovili tutti, suggerimenti mentre scrivi e ricerche popolari.
 
-**Installazione manuale (Chrome, Edge, Brave, Opera), funziona già ora:**
+**Microsoft Edge, consigliato:** [**Installa da Edge Add-ons**](https://microsoftedge.microsoft.com/addons/detail/makerworld-creator-toolki/ijobppchcphfnfpaojknjdbifnelpbib) (un clic, aggiornamenti automatici)
+
+**Installazione manuale (Chrome, Brave, Opera):**
 1. Vai su [**Releases**](https://github.com/marcobaglioniit-stack/makerworld-creator-toolkit/releases/latest) e scarica lo zip
 2. **Estrai** lo zip in una cartella che non cancellerai (es. `Documenti\MakerWorld Creator Toolkit`)
 3. Apri `chrome://extensions` (Chrome, Brave, Opera) oppure `edge://extensions` (Edge)
