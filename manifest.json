@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "MakerWorld Creator Toolkit",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "description": "Daily points chart, model views, today's earnings and tag tools for MakerWorld creators. No tracking, 100% local.",
   "author": "Molder2k",
   "homepage_url": "https://github.com/marcobaglioniit-stack/makerworld-creator-toolkit",

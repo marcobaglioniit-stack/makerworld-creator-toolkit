@@ -58,7 +58,7 @@ const MWCT_API = (() => {
   /* ---- Popular searches (top tags) ---- */
   // Parses __NEXT_DATA__ from the popular-searches page
   async function popularTags() {
-    const r = await fetch('https://makerworld.com/en/my/creator-center/popular-searches', { credentials: 'same-origin' });
+    const r = await fetch('https://makerworld.com/' + ((location.pathname.match(/^\/([a-z]{2}(?:-[a-z]{2})?)(?:\/|$)/i) || [])[1] || 'en') + '/my/creator-center/popular-searches', { credentials: 'same-origin' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const text = await r.text();
     const parser = new DOMParser();
@@ -83,7 +83,8 @@ const MWCT_API = (() => {
 
   /* ---- Total points (from Next.js page) ---- */
   async function totalPoints() {
-    const j = await get(nextDataUrl('en/points.json'));
+    const lang = (location.pathname.match(/^\/([a-z]{2}(?:-[a-z]{2})?)(?:\/|$)/i) || [])[1] || 'en';
+    const j = await get(nextDataUrl(lang + '/points.json'));
     // Try multiple paths the API might use
     const paths = [
       ['props', 'pageProps', 'totalPoints'],

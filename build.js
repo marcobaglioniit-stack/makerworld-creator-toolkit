@@ -10,7 +10,7 @@
  * Genera:
  *   1) PNG delle icone (16/32/48/128) a partire dall'SVG (richiede 'sharp', opzionale).
  *      Se sharp non è disponibile usa PNG placeholder monocromatici.
- *   2) ZIP installabile per Edge (makerworld-creator-toolkit-2.1.1.zip).
+ *   2) ZIP installabile per Edge (makerworld-creator-toolkit-2.1.2.zip).
  *
  * Uso: node build.js
  *      npm i (solo sharp è opzionale; archiver è richiesto)
@@ -109,7 +109,7 @@ async function buildZip() {
     console.error('Alternatively, zip the contents of this folder manually.');
     return;
   }
-  const outPath = path.join(DIST, 'makerworld-creator-toolkit-2.1.1.zip');
+  const outPath = path.join(DIST, 'makerworld-creator-toolkit-2.1.2.zip');
   const output = fs.createWriteStream(outPath);
   const archive = archiver('zip', { zlib: { level: 9 } });
 

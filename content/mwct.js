@@ -60,6 +60,8 @@
     try {
       if (!(perPoint > 0) || !/^(EUR|USD)$/.test(currency || '')) return;
       if (currency === 'EUR') POINT_TO_EUR = perPoint; else POINT_TO_USD = perPoint;
+      MAIN_CUR = currency;
+      chrome.storage.local.set({ mwct_cur: currency }).catch(() => {});
       chrome.storage.local.get('mwct_rates').then(({ mwct_rates }) => {
         const r = Object.assign({}, mwct_rates || {}, { [currency]: perPoint, t: Date.now() });
         return chrome.storage.local.set({ mwct_rates: r });
@@ -90,12 +92,19 @@
   }
   const LOCALE = () => (uiLang() === 'it' ? 'it-IT' : 'en-US');
 
+  // Prefisso lingua dell'URL corrente (it, en, de…): i dati Next.js vanno chiesti
+  // con la STESSA lingua della pagina, altrimenti MakerWorld risponde con un redirect.
+  function pageLang() {
+    const m = location.pathname.match(/^\/([a-z]{2}(?:-[a-z]{2})?)(?:\/|$)/i);
+    return m ? m[1] : 'en';
+  }
+
   const STR = {
     en: {
       // points page
       pointsTitle: 'MakerWorld Creator Toolkit — Points', support: '❤ Support this project',
       tabOverview: 'Points overview', tabModels: 'Models trend', tabGlobal: 'Global trend',
-      noActivity: 'No recent activity', exclShown: 'Exclusive value shown in € and $',
+      noActivity: 'No recent activity', exclShown: 'Exclusive points value',
       navFirst: 'Start', navPrev: 'Back', navNext: 'Forward', navLast: 'Today',
       visibleDays: 'Visible days', nDays: '{n} days', all: 'All',
       loading: 'Loading data…', details: '📋 Details', hideDetails: '📋 Hide details',
@@ -105,12 +114,12 @@
       footer: 'Data from your account — UTC days — refreshed every 30 s — 100% local',
       noPointsData: 'No points data available.', errChart: 'Error loading chart: ',
       ptsRegular: 'Points regular', ptsExclusive: 'Points exclusive',
-      winLabel: '{from} → {to} · {pts} pts · excl. {eur}',
-      dayTotals: 'Regular {reg} · Exclusive {exc} · {eur} / {usd}',
+      winLabel: '{from} → {to} · {pts} pts · excl. {val}',
+      dayTotals: 'Regular {reg} · Exclusive {exc} · {val}',
       noMovement: 'No activity on this day.', modelEntry: 'Model / entry',
       regular: 'Regular', exclusive: 'Exclusive', out: 'Out', date: 'Date',
       lastDesc: '{date} — Regular: {reg}, Exclusive: {exc}, Out: {out}',
-      exclApprox: 'Exclusive ≈ {eur} · {usd}',
+      exclApprox: 'Exclusive ≈ {val}',
       // goal
       goalTitle: 'Monthly goal', goalReached: '🎉 Goal reached!',
       goalProgress: '{pct}% of this month · {left} to go',
@@ -138,7 +147,7 @@
       giftSub: 'Total = {tot} · Card = {price} pts · Points = {pts}',
       // profile
       today: 'Today', loadingPts: 'loading points…', ptsNA: 'points not available',
-      yesterday: 'yesterday', earnedTotal: 'Earned all-time', balance: 'Current balance', valueTip: 'Value at gift card rate: 524 pts = €40 · 490 pts = $40', supportShort: 'Support the toolkit',
+      yesterday: 'yesterday', earnedTotal: 'Earned all-time', balance: 'Current balance', moneyTip: 'Gift card value. In the other currency: {other} (rate: {eur} pts = €40 · {usd} pts = $40)', supportShort: 'Support the toolkit',
       supportTip: 'Is MakerWorld Creator Toolkit useful to you? Buy me a coffee ❤',
       // cards
       viewsTip: 'Views (people who opened the model)', wdlTip: 'Estimate from downloads + 2×prints (WDL). Does not include boosts or other rewards.',
@@ -158,7 +167,7 @@
     it: {
       pointsTitle: 'MakerWorld Creator Toolkit — Punti', support: '❤ Supporta il progetto',
       tabOverview: 'Panoramica punti', tabModels: 'Trend modelli', tabGlobal: 'Trend globale',
-      noActivity: 'Nessuna attività recente', exclShown: 'Valore exclusive in € e $',
+      noActivity: 'Nessuna attività recente', exclShown: 'Valore dei punti exclusive',
       navFirst: 'Inizio', navPrev: 'Indietro', navNext: 'Avanti', navLast: 'Oggi',
       visibleDays: 'Giorni visibili', nDays: '{n} giorni', all: 'Tutto',
       loading: 'Caricamento dati…', details: '📋 Dettagli', hideDetails: '📋 Nascondi dettagli',
@@ -168,12 +177,12 @@
       footer: 'Dati del tuo account — giorni UTC — aggiornamento ogni 30 s — 100% locale',
       noPointsData: 'Nessun dato sui punti.', errChart: 'Errore nel caricamento del grafico: ',
       ptsRegular: 'Punti regular', ptsExclusive: 'Punti exclusive',
-      winLabel: '{from} → {to} · {pts} pts · excl. {eur}',
-      dayTotals: 'Regular {reg} · Exclusive {exc} · {eur} / {usd}',
+      winLabel: '{from} → {to} · {pts} pts · excl. {val}',
+      dayTotals: 'Regular {reg} · Exclusive {exc} · {val}',
       noMovement: 'Nessun movimento in questo giorno.', modelEntry: 'Modello / voce',
       regular: 'Regular', exclusive: 'Exclusive', out: 'Uscite', date: 'Data',
       lastDesc: '{date} — Regular: {reg}, Exclusive: {exc}, Uscite: {out}',
-      exclApprox: 'Exclusive ≈ {eur} · {usd}',
+      exclApprox: 'Exclusive ≈ {val}',
       goalTitle: 'Obiettivo mensile', goalReached: '🎉 Obiettivo raggiunto!',
       goalProgress: '{pct}% del mese · mancano {left}',
       goalForecast: 'A questo ritmo: ≈ {val} a fine mese',
@@ -196,7 +205,7 @@
       giftCount: '🎁 {n} Gift Card', giftNext: ' · {r} pts alla prossima',
       giftSub: 'Totale = {tot} · Carta = {price} pts · Punti = {pts}',
       today: 'Oggi', loadingPts: 'caricamento punti…', ptsNA: 'punti non disponibili',
-      yesterday: 'ieri', earnedTotal: 'Guadagnati da sempre', balance: 'Saldo attuale', valueTip: 'Valore al cambio gift card: 524 pts = 40 € · 490 pts = 40 $', supportShort: 'Supporta il toolkit',
+      yesterday: 'ieri', earnedTotal: 'Guadagnati da sempre', balance: 'Saldo attuale', moneyTip: 'Valore in gift card. Nell\'altra valuta: {other} (cambio: {eur} pts = 40 € · {usd} pts = 40 $)', supportShort: 'Supporta il toolkit',
       supportTip: 'Ti è utile MakerWorld Creator Toolkit? Offrimi un caffè ❤',
       viewsTip: 'Visualizzazioni (persone che hanno aperto il modello)', wdlTip: 'Stima da download + 2×stampe (WDL). Non include boost e altri premi.',
       realPtsTip: 'Punti reali guadagnati da questo modello (dal tuo storico punti): regular {reg} · exclusive {exc}',
@@ -483,10 +492,11 @@
     padding-top:8px; border-top:1px dashed var(--border);
   }
   #mw-profile-counts .mwct-pc-money { font-weight:700; color:var(--val-color); font-size:12.5px; }
-  #mw-profile-counts .mwct-pc-est { flex-direction:column; align-items:stretch; gap:6px; }
-  #mw-profile-counts .mwct-pc-erow { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
-  #mw-profile-counts .mwct-pc-right { display:flex; flex-direction:column; align-items:flex-end; line-height:1.25; }
-  #mw-profile-counts .mwct-pc-ptsv { font-size:11px; color:var(--muted); }
+  #mw-profile-counts .mwct-pc-est { flex-direction:column; align-items:stretch; gap:8px; }
+  #mw-profile-counts .mwct-pc-erow { display:flex; flex-direction:column; gap:1px; cursor:help; }
+  #mw-profile-counts .mwct-pc-right { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  #mw-profile-counts .mwct-pc-erow .mwct-pc-money { font-size:15px; font-weight:800; white-space:nowrap; }
+  #mw-profile-counts .mwct-pc-ptsv { font-size:11px; color:var(--muted); white-space:nowrap; }
   #mw-profile-counts { position:relative; }
   #mw-profile-counts .mwct-heart {
     position:absolute; top:-9px; right:10px; display:inline-flex; align-items:center; gap:0;
@@ -578,10 +588,38 @@
 
   function fmtN(n) {
     if (n === null || n === undefined || Number.isNaN(Number(n))) return '–';
-    return Number(n).toLocaleString(undefined, { maximumFractionDigits: 0 });
+    return Number(n).toLocaleString(LOCALE(), { maximumFractionDigits: 0, useGrouping: 'always' });
   }
-  function fmtUsd(v) { return '$' + (Number(v) || 0).toFixed(2); }
-  function fmtEur(v) { return '€' + (Number(v) || 0).toFixed(2); }
+  const fmtCur = (v, cur) => {
+    try { return new Intl.NumberFormat(LOCALE(), { style: 'currency', currency: cur, currencyDisplay: 'narrowSymbol', useGrouping: 'always' }).format(Number(v) || 0); }
+    catch (_) { return (cur === 'EUR' ? '€' : '$') + (Number(v) || 0).toFixed(2); }
+  };
+  function fmtUsd(v) { return fmtCur(v, 'USD'); }
+  function fmtEur(v) { return fmtCur(v, 'EUR'); }
+
+  /* Valuta principale = quella delle gift card del mercato dell'utente
+     (salvata dalla pagina punti). Prima di saperla: € se il fuso orario
+     è europeo, altrimenti $. L'altra valuta resta visibile nel tooltip. */
+  let MAIN_CUR = (() => {
+    try { return /^Europe\//.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '') ? 'EUR' : 'USD'; }
+    catch (_) { return 'EUR'; }
+  })();
+  try {
+    chrome.storage.local.get('mwct_cur').then(({ mwct_cur }) => {
+      if (mwct_cur === 'EUR' || mwct_cur === 'USD') MAIN_CUR = mwct_cur;
+    }).catch(() => {});
+  } catch (_) {}
+  function ptsToMoney(pts, cur) { return fmtCur((Number(pts) || 0) * (cur === 'USD' ? POINT_TO_USD : POINT_TO_EUR), cur); }
+  // Importo nella valuta principale
+  function money(pts) { return ptsToMoney(pts, MAIN_CUR); }
+  // Testo per il tooltip con l'altra valuta e il cambio usato
+  function moneyTip(pts) {
+    const other = MAIN_CUR === 'EUR' ? 'USD' : 'EUR';
+    return t('moneyTip', {
+      other: ptsToMoney(pts, other),
+      eur: Math.round(40 / POINT_TO_EUR), usd: Math.round(40 / POINT_TO_USD)
+    });
+  }
 
   function h(tag, cls, text) {
     const el = document.createElement(tag);
@@ -640,10 +678,18 @@
     return null;
   }
 
-  async function fetchJson(url) {
+  async function fetchJson(url, depth) {
     const r = await fetch(url, { credentials: 'same-origin' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
-    return r.json();
+    const j = await r.json();
+    const redir = j && j.pageProps && j.pageProps.__N_REDIRECT;
+    const m = typeof redir === 'string' && url.match(/^(https:\/\/makerworld\.com\/_next\/data\/[^/]+)\//);
+    if (m && redir.startsWith('/') && (depth || 0) < 2) {
+      const [path, query] = redir.split('?');
+      const q = query || (url.split('?')[1] || '');
+      return fetchJson(`${m[1]}${path.replace(/\/$/, '')}.json${q ? '?' + q : ''}`, (depth || 0) + 1);
+    }
+    return j;
   }
 
   function ymd(d) {
@@ -1183,7 +1229,7 @@
     try {
       const id = getBuildId();
       if (id) {
-        const j = await fetchJson(`https://makerworld.com/_next/data/${id}/en/points.json`);
+        const j = await fetchJson(`https://makerworld.com/_next/data/${id}/${pageLang()}/points.json`);
         const info = tryPaths(j, [
           ['pageProps', 'pointInfo'],
           ['props', 'pageProps', 'pointInfo']
@@ -1375,9 +1421,7 @@
 
           // Valori REALI al cambio gift card (524 pts = 40 €, 490 pts = 40 $):
           // punti guadagnati da sempre (dallo storico) e saldo attuale.
-          const money = pts => `${fmtEur(pts * POINT_TO_EUR)} · ${fmtUsd(pts * POINT_TO_USD)}`;
           const earnBox = h('div', 'mwct-pc-est');
-          earnBox.title = t('valueTip');
           const mkRow = label => {
             const r = h('div', 'mwct-pc-erow');
             const right = h('span', 'mwct-pc-right');
@@ -1390,6 +1434,7 @@
               if (pts === null || pts === undefined || !isFinite(pts)) { ptsEl.textContent = ''; v.textContent = '–'; return; }
               ptsEl.textContent = fmtN(pts) + ' pts';
               v.textContent = money(pts);
+              r.title = moneyTip(pts);
             };
           };
           const setEarned = mkRow(t('earnedTotal'));
@@ -1419,7 +1464,7 @@
             const tot = td.reg + td.exc, ytot = yd.reg + yd.exc;
             today.querySelector('.mwct-pc-pts').textContent = `+${fmtN(tot)} pts`;
             const parts = [`regular ${fmtN(td.reg)}`, `exclusive ${fmtN(td.exc)}`];
-            if (tot > 0) parts.push(money(tot));
+            if (tot > 0) { parts.push(money(tot)); today.title = moneyTip(tot); }
             today.querySelector('.mwct-pc-sub').textContent = parts.join(' · ') + `  —  ${t('yesterday')} +${fmtN(ytot)}`;
           }).catch(() => {
             today.querySelector('.mwct-pc-pts').textContent = '–';
@@ -1441,7 +1486,7 @@
       };
       const buildId = getBuildId();
       if (!buildId) { render(fromNextData()); done(); return; }
-      fetchJson(`https://makerworld.com/_next/data/${buildId}/en.json`)
+      fetchJson(`https://makerworld.com/_next/data/${buildId}/${pageLang()}.json`)
         .then(j => {
           const pp = j.pageProps || (j.props && j.props.pageProps);
           render((pp && pp.session && pp.session.user) || fromNextData());
@@ -1492,7 +1537,7 @@
       const id = getBuildId();
       if (!id) return null;
       const j = await fetchJson(
-        `https://makerworld.com/_next/data/${id}/en/my/data-overview/model.json?startDate=2022-01-01&endDate=${yesterdayYmd()}`);
+        `https://makerworld.com/_next/data/${id}/${pageLang()}/my/data-overview/model.json?startDate=2022-01-01&endDate=${yesterdayYmd()}`);
       const arr = tryPaths(j, [
         ['props', 'pageProps', 'statisticalList'],
         ['pageProps', 'statisticalList'],
@@ -1523,7 +1568,7 @@
     try {
       const id = getBuildId();
       if (id) {
-        const j = await fetchJson(`https://makerworld.com/_next/data/${id}/en.json`);
+        const j = await fetchJson(`https://makerworld.com/_next/data/${id}/${pageLang()}.json`);
         const pp = j.pageProps || (j.props && j.props.pageProps);
         _myHandle = fromUser(pp && pp.session && pp.session.user);
         if (_myHandle) return _myHandle;
@@ -1699,18 +1744,17 @@
 
         // Guadagno: punti REALI dallo storico (proprio profilo) oppure stima WDL
         try {
-          const money = pts => `${fmtEur(pts * POINT_TO_EUR)} · ${fmtUsd(pts * POINT_TO_USD)}`;
           const extra = document.createElement('span');
           extra.className = 'mwct-card-stat mwct-card-earn';
           if (data.real && data.real.pts > 0) {
             extra.textContent = `🪙 ${fmtN(data.real.pts)} pts · ${money(data.real.pts)}`;
-            extra.title = t('realPtsTip', { reg: fmtN(data.real.reg), exc: fmtN(data.real.exc) });
+            extra.title = t('realPtsTip', { reg: fmtN(data.real.reg), exc: fmtN(data.real.exc) }) + '\n' + moneyTip(data.real.pts);
             badge.appendChild(extra);
           } else if (wdl > 0) {
             const pts = MWCT_API.estimatePoints(data.downloadCount || 0, data.printCount || 0, {}).pts;
             if (pts > 0) {
               extra.textContent = `WDL ${wdl.toLocaleString(LOCALE())} · ≈ ${money(pts)}`;
-              extra.title = t('wdlTip');
+              extra.title = t('wdlTip') + '\n' + moneyTip(pts);
               extra.classList.add('est');
               badge.appendChild(extra);
             } else if (models.__own && data.real === null) {
@@ -2024,7 +2068,7 @@
       if (lbl && vDays.length) {
         const sum = vReg.reduce((a, b) => a + b, 0) + vExc.reduce((a, b) => a + b, 0);
         const sumExc = vExc.reduce((a, b) => a + b, 0);
-        lbl.textContent = t('winLabel', { from: vDays[0], to: vDays[vDays.length - 1], pts: fmtN(sum), eur: fmtEur(sumExc * POINT_TO_EUR) });
+        lbl.textContent = t('winLabel', { from: vDays[0], to: vDays[vDays.length - 1], pts: fmtN(sum), val: money(sumExc) });
       }
       const sel = root.querySelector('#mwct-win');
       if (sel && String(sel.value) !== String(win.size)) sel.value = String(win.size);
@@ -2077,7 +2121,7 @@
     const dt = new Date(day + 'T00:00:00Z');
     const wd = dt.toLocaleDateString(LOCALE(), { weekday: 'long', timeZone: 'UTC' });
     const title = h('b', null, `${day} (${wd})`);
-    const tot = h('span', 'mwct-sub', t('dayTotals', { reg: fmtN(r), exc: fmtN(e), eur: fmtEur(e * POINT_TO_EUR), usd: fmtUsd(e * POINT_TO_USD) }));
+    const tot = h('span', 'mwct-sub', t('dayTotals', { reg: fmtN(r), exc: fmtN(e), val: money(e) }));
     tot.style.margin = '0';
     head.append(prev, title, next, tot);
     box.appendChild(head);
@@ -2134,7 +2178,7 @@
       const earned = Math.round(((reg > 0 ? reg : 0) + (exc > 0 ? exc : 0)) * 100) / 100;
       amount.textContent = (earned > 0 ? '+' : '') + earned + ' pts';
       desc.textContent = t('lastDesc', { date, reg, exc, out });
-      small.textContent = t('exclApprox', { eur: fmtEur(exc * POINT_TO_EUR), usd: fmtUsd(exc * POINT_TO_USD) });
+      small.textContent = t('exclApprox', { val: money(exc) });
     } catch (_) {}
   }
 
@@ -2415,7 +2459,7 @@
     const id = getBuildId();
     if (!id) throw new Error('buildId not found');
     const j = await fetchJson(
-      `https://makerworld.com/_next/data/${id}/en/my/data-overview/model.json?startDate=${startDate}&endDate=${endDate}`);
+      `https://makerworld.com/_next/data/${id}/${pageLang()}/my/data-overview/model.json?startDate=${startDate}&endDate=${endDate}`);
     const arr = tryPaths(j, [
       ['props', 'pageProps', 'statisticalList'],
       ['pageProps', 'statisticalList'],
@@ -2431,7 +2475,7 @@
     if (!id) throw new Error('buildId not found');
     const start = (publishTime || '').split('T')[0] || daysAgoYmd(90);
     const j = await fetchJson(
-      `https://makerworld.com/_next/data/${id}/en/my/data-overview/model/${designId}.json?designId=${designId}&startDate=${start}&endDate=${endDate}`);
+      `https://makerworld.com/_next/data/${id}/${pageLang()}/my/data-overview/model/${designId}.json?designId=${designId}&startDate=${start}&endDate=${endDate}`);
     const data = tryPaths(j, [
       ['props', 'pageProps', 'modelData'],
       ['pageProps', 'modelData'],
@@ -2558,7 +2602,7 @@
       const id = getBuildId();
       if (!id) { msg.textContent = 'buildId not found'; return; }
       const j = await fetchJson(
-        `https://makerworld.com/_next/data/${id}/en/my/data-overview/model.json?startDate=${startInput.value}&endDate=${yesterdayYmd()}`);
+        `https://makerworld.com/_next/data/${id}/${pageLang()}/my/data-overview/model.json?startDate=${startInput.value}&endDate=${yesterdayYmd()}`);
       const data = tryPaths(j, [
         ['props', 'pageProps', 'statisticalData'],
         ['pageProps', 'statisticalData'],
